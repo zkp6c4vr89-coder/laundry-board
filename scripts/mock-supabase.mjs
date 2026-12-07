@@ -15,7 +15,8 @@ const TABLES = new Set(["blocks", "machine_types", "machines", "sessions", "ping
 const db = new PGlite();
 await db.exec(`create role anon nologin; create role authenticated nologin; create role service_role nologin;`);
 const dir = new URL("../supabase/migrations/", import.meta.url);
-for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql")).sort()) {
+// Skip the pg_cron scheduler migration: it needs Supabase extensions PGlite lacks.
+for (const f of readdirSync(dir).filter((f) => f.endsWith(".sql") && !f.includes("cron")).sort()) {
   await db.exec(readFileSync(new URL(f, dir), "utf8"));
 }
 
