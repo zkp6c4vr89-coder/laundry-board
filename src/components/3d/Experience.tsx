@@ -44,21 +44,20 @@ export default function Experience() {
   const resumeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Building badges are plain HTML moved over the canvas every frame.
+  // Labels are laid out together so they never overlap or leave the screen.
   const badges = useRef<Record<string, HTMLButtonElement | null>>({});
-  const placeBadge = useCallback((id: string, x: number, y: number, visible: boolean) => {
-    const el = badges.current[id];
-    if (!el) return;
-    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-    el.style.visibility = visible ? "visible" : "hidden";
-  }, []);
+  const badgePos = useRef<Record<string, Box>>({});
+  const placeBadges = useCallback(
+    (pts: Anchored[], w: number, h: number) => layoutLabels(pts, badges.current, badgePos.current, w, h, { top: 96, bottom: 24 }),
+    [],
+  );
 
   const labels = useRef<Record<string, HTMLButtonElement | null>>({});
-  const placeLabel = useCallback((id: string, x: number, y: number, visible: boolean) => {
-    const el = labels.current[id];
-    if (!el) return;
-    el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
-    el.style.visibility = visible ? "visible" : "hidden";
-  }, []);
+  const labelPos = useRef<Record<string, Box>>({});
+  const placeLabels = useCallback(
+    (pts: Anchored[], w: number, h: number) => layoutLabels(pts, labels.current, labelPos.current, w, h, { top: 96, bottom: 76 }),
+    [],
+  );
   const badgeAnchors = useMemo(() => blocks.map((b) => ({ id: b.id, p: badgeAnchor(b) })), [blocks]);
   const slots = useMemo(() => (block ? roomSlots(block, machines) : []), [block, machines]);
   const labelAnchors = useMemo(() => slots.map(({ m, x }) => ({ id: m.id, p: labelAnchor(x) })), [slots]);
@@ -123,9 +122,8 @@ export default function Experience() {
   return (
     <div className="fixed inset-0 overflow-hidden text-[#5B5470]" style={{ background: P.sky }}>
       <Canvas
-        shadows
         flat
-        dpr={[1, 2]}
+        dpr={[1, 1.75]}
         camera={{ fov: 50, near: 0.5, far: 6000, position: campusHome(window.innerWidth / window.innerHeight).toArray() }}
         onPointerMissed={() => setTapped(null)}
       >
@@ -133,28 +131,18 @@ export default function Experience() {
         {view === "campus" ? (
           <>
             <fog attach="fog" args={[P.fog, 1500, 4500]} />
-            <hemisphereLight args={["#FFFFFF", "#E6F2E4", 1.35]} />
-            <directionalLight
-              position={[260, 420, 180]}
-              intensity={1.25}
-              color="#FFF6EA"
-              castShadow
-              shadow-mapSize={[2048, 2048]}
-              shadow-camera-left={-450}
-              shadow-camera-right={450}
-              shadow-camera-top={450}
-              shadow-camera-bottom={-450}
-              shadow-camera-far={1400}
-              shadow-bias={-0.0004}
-            />
+            {/* bright daylight: a sky/ground fill plus one sun; faces facing away stay a touch darker for contrast */}
+            <hemisphereLight args={["#FFFFFF", "#CFE3C6", 1.05]} />
+            <directionalLight position={[260, 420, 180]} intensity={1.7} color="#FFF8EE" />
+            <directionalLight position={[-300, 200, -260]} intensity={0.25} color="#DDE9FF" />
             <CampusScene blocks={blocks} onSelect={enter} />
-            <Projector anchors={badgeAnchors} place={placeBadge} />
+            <Projector anchors={badgeAnchors} layout={placeBadges} />
           </>
         ) : (
           block && (
             <>
-              <hemisphereLight args={["#FFFFFF", "#F3E8F0", 1.25]} />
-              <directionalLight position={[-5, 4, 3]} intensity={1.1} color="#FFF4E6" castShadow shadow-mapSize={[1024, 1024]} />
+              <hemisphereLight args={["#FFFFFF", "#EFE6EE", 1.1]} />
+              <directionalLight position={[-5, 4, 3]} intensity={1.45} color="#FFF6EA" />
               <RoomScene
                 block={block}
                 machines={machines}
@@ -162,7 +150,7 @@ export default function Experience() {
                 isMine={isMine}
                 onMachineTap={(m) => !flight && setTapped(m)}
               />
-              <Projector anchors={labelAnchors} place={placeLabel} />
+              <Projector anchors={labelAnchors} layout={placeLabels} />
             </>
           )
         )}
@@ -379,23 +367,102 @@ export default function Experience() {
   );
 }
 
-/** Moves HTML labels to follow 3D points: projects each point to screen pixels every frame. */
+type Anchored = { id: string; x: number; y: number; visible: boolean };
+type Box = { x: number; y: number };
+
+/** Projects 3D anchor points to screen pixels every frame and hands them to a layout function. */
 function Projector({
   anchors,
-  place,
+  layout,
 }: {
   anchors: { id: string; p: THREE.Vector3 }[];
-  place: (id: string, x: number, y: number, visible: boolean) => void;
+  layout: (pts: Anchored[], width: number, height: number) => void;
 }) {
   const v = useMemo(() => new THREE.Vector3(), []);
   useFrame(({ camera, size }) => {
-    for (const a of anchors) {
+    const pts = anchors.map((a) => {
       v.copy(a.p).project(camera);
-      const visible = v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2;
-      place(a.id, ((v.x + 1) / 2) * size.width, ((1 - v.y) / 2) * size.height, visible);
-    }
+      return {
+        id: a.id,
+        x: ((v.x + 1) / 2) * size.width,
+        y: ((1 - v.y) / 2) * size.height,
+        visible: v.z < 1 && Math.abs(v.x) < 4 && Math.abs(v.y) < 3, // slightly off-screen anchors stay pinned to the edge
+      };
+    });
+    layout(pts, size.width, size.height);
   });
   return null;
+}
+
+const GAP = 6;
+const SIDE = 8;
+
+/**
+ * Places pill labels above their anchors, then:
+ *  1. clamps each pill inside the screen (below the header, above the bottom buttons),
+ *  2. pushes overlapping pills apart (a few relaxation passes),
+ *  3. eases each pill toward its spot so they don't jitter while the camera moves.
+ */
+function layoutLabels(
+  pts: Anchored[],
+  els: Record<string, HTMLElement | null>,
+  prev: Record<string, Box>,
+  width: number,
+  height: number,
+  margin: { top: number; bottom: number },
+) {
+  const items: { id: string; el: HTMLElement; w: number; h: number; x: number; y: number; ax: number }[] = [];
+  for (const p of pts) {
+    const el = els[p.id];
+    if (!el) continue;
+    if (!p.visible) {
+      el.style.visibility = "hidden";
+      delete prev[p.id];
+      continue;
+    }
+    const w = el.offsetWidth;
+    const h = el.offsetHeight;
+    items.push({ id: p.id, el, w, h, x: p.x - w / 2, y: p.y - h, ax: p.x });
+  }
+  const clamp = (it: (typeof items)[number]) => {
+    it.x = Math.min(Math.max(it.x, SIDE), Math.max(SIDE, width - SIDE - it.w));
+    it.y = Math.min(Math.max(it.y, margin.top), Math.max(margin.top, height - margin.bottom - it.h));
+  };
+  items.forEach(clamp);
+  for (let pass = 0; pass < 6; pass++) {
+    let moved = false;
+    for (let i = 0; i < items.length; i++)
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i];
+        const b = items[j];
+        const ox = Math.min(a.x + a.w, b.x + b.w) + GAP - Math.max(a.x, b.x);
+        const oy = Math.min(a.y + a.h, b.y + b.h) + GAP - Math.max(a.y, b.y);
+        if (ox <= 0 || oy <= 0) continue;
+        moved = true;
+        // push along the axis that needs the smaller move; ties go vertical (labels stack nicely)
+        if (oy <= ox * 1.4) {
+          const [up, down] = a.y + a.h / 2 <= b.y + b.h / 2 ? [a, b] : [b, a];
+          up.y -= oy / 2;
+          down.y += oy / 2;
+        } else {
+          const [l, r] = a.ax <= b.ax ? [a, b] : [b, a];
+          l.x -= ox / 2;
+          r.x += ox / 2;
+        }
+        clamp(a);
+        clamp(b);
+      }
+    if (!moved) break;
+  }
+  for (const it of items) {
+    const last = prev[it.id];
+    const far = !last || Math.hypot(last.x - it.x, last.y - it.y) > 160;
+    const x = far ? it.x : last.x + (it.x - last.x) * 0.35;
+    const y = far ? it.y : last.y + (it.y - last.y) * 0.35;
+    prev[it.id] = { x, y };
+    it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    it.el.style.visibility = "visible";
+  }
 }
 
 /** Keeps the room framed when the screen is rotated or resized. */
