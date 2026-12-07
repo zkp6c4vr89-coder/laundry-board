@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Laundry board (base MVP)
 
-## Getting Started
+Pick a block, pick a machine, set a timer. Everyone sees the same live board.
 
-First, run the development server:
+## Run it with no account (local stand-in database)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run mock        # terminal 1: fake Supabase on :54321 (data resets on restart)
+npm run dev:mock    # terminal 2: app on http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Run it for real (shared between phones)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Create a free project at https://supabase.com.
+2. SQL editor → run `supabase/migrations/0001_base_mvp.sql`, then `0002_grants_and_seed.sql`, `0003_pings.sql`, `0004_push.sql` and `0005_locations_geo.sql` (locations + "must be at the laundry room" check; set `blocks.radius_m` to null to switch the check off for a location). Check with `npm run check`.
+3. `cp .env.example .env.local` and fill in the Project URL and anon key (Project Settings → API).
+4. `npm run dev`, or deploy to Vercel with the same two env vars.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## What's in it
 
-## Learn More
+- `supabase/migrations/0001_base_mvp.sql`: tables, rules and seed data (I Block, 4 washers, 4 dryers, placeholder presets).
+- `src/components/Board.tsx`: the whole UI.
+- Rules are enforced in the database, not the app: one timer per machine, max 2 running timers per device, only the device that started a timer can end it, 1–180 minutes.
+- No login yet: each device gets a random secret in localStorage.
+- `npm run test:db`: 14 rule tests against an in-process Postgres.
 
-To learn more about Next.js, take a look at the following resources:
+## Change machines or presets
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Edit the seed section at the bottom of the migration, or edit the `machines` / `machine_types` tables in Supabase. Adding a block = one row in `blocks` plus its machines.
