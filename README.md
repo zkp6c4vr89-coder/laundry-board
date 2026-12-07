@@ -1,4 +1,4 @@
-# Laundry board (base MVP)
+# Uniwash (base MVP)
 
 Pick a block, pick a machine, set a timer. Everyone sees the same live board.
 
