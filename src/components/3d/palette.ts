@@ -1,35 +1,52 @@
-// Pastel colours for the 3D view (see docs/ui-3d-overhaul-plan.md).
+// Bright daylight pastels for the 3D view, with clear contrast between
+// ground, paths, walls and roofs so nothing blends together.
 export const P = {
-  sky: "#FDF6F0", // cream
-  fog: "#F7EEF3",
-  ground: "#DCEFD9", // mint grass
-  groundFar: "#CFE6CC",
-  path: "#F3E9DC", // sand
-  plaza: "#EFE4D6",
-  water: "#AFDCF2",
-  building: "#F6F1FA", // lilac white
-  roof: "#E4E0EE",
-  glass: "#CFE3F3",
-  lilac: "#E4D7F2",
-  mint: "#CBEBD9",
-  peach: "#FFE1C8",
-  rose: "#FFD3D3",
-  laundry: "#BFE0F5", // baby blue: laundry buildings
-  laundryRoof: "#9ED0EE",
-  trunk: "#D9C2A7",
-  leaf: "#A9D8B0",
-  leafDark: "#8CC79A",
+  sky: "#EEF6FB", // pale daylight blue
+  fog: "#EEF6FB",
+  ground: "#B9DFA8", // fresh grass
+  groundFar: "#9FCF8F",
+  path: "#F7EBD5", // light sand
+  pathEdge: "#DCC9A8",
+  plaza: "#F1E4CC",
+  water: "#7CC3E8",
+  waterRim: "#D8CCB6", // stone edge
+  wood: "#C99E74",
+  building: "#FCFBF8", // warm white walls
+  base: "#D9D3C7", // plinth
+  ledge: "#F1EFF5",
+  roof: "#A9A6BC", // darker roofs for contrast
+  roofUnit: "#CBC8D8",
+  glass: "#5F86AC", // window strips
+  door: "#7A88A3",
+  glass2: "#CFE3F3",
+  lilac: "#D6C3EE",
+  mint: "#B6E3CB",
+  peach: "#FFD3AE",
+  rose: "#FFC9C9",
+  hall: "#FFF0DD",
+  laundry: "#A9D5F2", // laundry buildings
+  laundryRoof: "#7DBDE8",
+  trunk: "#A9825C",
+  leaves: ["#7FC47A", "#6DB473", "#97D08A", "#5FA86C", "#88C98B"],
+  leaf: "#8CCB8A",
   // machine states
-  idle: "#E9E6F2",
-  running: "#8ECFF0",
-  done: "#FFC98F",
-  mine: "#CDB4DB",
-  ping: "#FF9F9F",
+  idle: "#E3DFEE",
+  running: "#5DB8EE",
+  done: "#FFB36B",
+  mine: "#B99AD8",
+  ping: "#FF8F8F",
   // room
-  floorA: "#F8F1EA",
-  floorB: "#EFE6F6",
-  wall: "#FBF7F2",
-  wallAccent: "#E8F4F1",
-  washer: "#FCFAFF",
-  dryer: "#FFF7EF",
+  floorA: "#FFF8F0",
+  floorB: "#E4DAF0",
+  grout: "#D6CCE2",
+  wall: "#F8F3EB",
+  wallSide: "#F1E8F3",
+  wallAccent: "#C9E7DF",
+  skirting: "#E4D9CB",
+  washer: "#FDFCFF",
+  dryer: "#FFF6EC",
+  panel: "#E7E3F1",
+  panelDryer: "#F3E3D2",
+  chrome: "#C7CCD8",
+  doorGlass: "#2F3B52",
 } as const;
