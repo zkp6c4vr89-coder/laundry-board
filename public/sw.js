@@ -1,6 +1,6 @@
 // Service worker: shows push notifications even when the app is closed.
 self.addEventListener("push", (event) => {
-  let data = { title: "UniFlow", body: "" };
+  let data = { title: "Uniwash", body: "" };
   try {
     data = event.data ? event.data.json() : data;
   } catch {

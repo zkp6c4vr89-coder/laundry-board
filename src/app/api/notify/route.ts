@@ -9,7 +9,7 @@ const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const secret = process.env.SUPABASE_SECRET_KEY;
 const vapidPublic = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
 const vapidPrivate = process.env.VAPID_PRIVATE_KEY;
-const subject = process.env.VAPID_SUBJECT ?? "mailto:uniflow@example.invalid";
+const subject = process.env.VAPID_SUBJECT ?? "mailto:uniwash@example.invalid";
 
 type Due = { kind: "warn" | "done" | "ping"; machine_label: string; endpoint: string; p256dh: string; auth: string; repeat?: number };
 

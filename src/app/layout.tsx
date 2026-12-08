@@ -13,7 +13,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "UniFlow",
+  title: "Uniwash",
   description: "Live washer and dryer timers for University of Nottingham Malaysia",
 };
 

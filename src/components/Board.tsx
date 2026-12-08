@@ -346,7 +346,7 @@ export default function Board() {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6">
       <header className="mb-5">
-        <h1 className="text-2xl font-semibold tracking-tight">UniFlow</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Uniwash</h1>
         <p className="text-sm text-neutral-500">Laundry timers for University of Nottingham Malaysia halls.</p>
       </header>
 

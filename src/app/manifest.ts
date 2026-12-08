@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 // Lets phones "Add to Home Screen". iPhones only allow push for installed apps.
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "UniFlow",
-    short_name: "UniFlow",
+    name: "Uniwash",
+    short_name: "Uniwash",
     description: "Live washer and dryer timers for University of Nottingham Malaysia",
     start_url: "/",
     display: "standalone",

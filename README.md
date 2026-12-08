@@ -1,12 +1,12 @@
-# UniFlow
+# Uniwash
 
 **Live washer and dryer timers for the halls at the University of Nottingham Malaysia (UNM).**
 
 🌐 **Website:** https://laundry-board-phi.vercel.app
 
-UniFlow is a shared, real-time board of every washer and dryer in the UNM laundry rooms. When you start a machine, you set a timer in UniFlow. Everyone else can then see which machines are busy and when each one will be free, without walking down to check. When your load finishes, your phone alerts you. If you don't come back, the people waiting can nudge you with a ping.
+Uniwash is a shared, real-time board of every washer and dryer in the UNM laundry rooms. When you start a machine, you set a timer in Uniwash. Everyone else can then see which machines are busy and when each one will be free, without walking down to check. When your load finishes, your phone alerts you. If you don't come back, the people waiting can nudge you with a ping.
 
-> **Testing UniFlow away from campus?** Real laundry rooms only accept timers from people standing in them (see [Location check](#location-check)). Pick **🧪 Test Laundry** under **For testers** at the bottom of the room list. It has no location check, so every feature works from anywhere.
+> **Testing Uniwash away from campus?** Real laundry rooms only accept timers from people standing in them (see [Location check](#location-check)). Pick **🧪 Test Laundry** under **For testers** at the bottom of the room list. It has no location check, so every feature works from anywhere.
 
 ---
 
@@ -18,14 +18,14 @@ Anyone living in a UNM hall knows the routine:
 2. **The abandoned load.** A machine finished 40 minutes ago, but the clothes are still in it. You can't use it, and you can't reach the owner.
 3. **The guessing game.** Everyone needs a machine at the same rush hours (evenings, weekends), and nobody knows when it's quiet.
 
-The machines aren't connected to anything, so students have no shared view of what's happening in the room. UniFlow gives them one, using only a phone and a free web app.
+The machines aren't connected to anything, so students have no shared view of what's happening in the room. Uniwash gives them one, using only a phone and a free web app.
 
 ---
 
 ## Using the website
 
 ### 1. Choose a laundry room
-When you open UniFlow, you pick your laundry room:
+When you open Uniwash, you pick your laundry room:
 
 | Room | Washers | Dryers |
 |---|---|---|
@@ -36,13 +36,13 @@ When you open UniFlow, you pick your laundry room:
 | J Block: Radius | 4 | 4 |
 | 🧪 Test Laundry (for testers) | 4 | 4 |
 
-Each room shows how many machines are busy. **📍 Nearest to me** uses your location to jump straight to the closest room. UniFlow remembers your choice; use **Change location** to switch.
+Each room shows how many machines are busy. **📍 Nearest to me** uses your location to jump straight to the closest room. Uniwash remembers your choice; use **Change location** to switch.
 
 ### 2. Read the board
 Every machine shows one of three states:
 - **In use:** a live countdown and the time the cycle ends.
 - **Done · waiting for pickup:** the timer has finished, but the clothes haven't been collected yet. It shows how long ago it finished.
-- **No timer:** nobody has started a timer. UniFlow doesn't claim the machine is *free*, because someone might be using it without the app. It shows when it was last used instead.
+- **No timer:** nobody has started a timer. Uniwash doesn't claim the machine is *free*, because someone might be using it without the app. It shows when it was last used instead.
 
 The board updates instantly for everyone when anyone starts, ends or pings a machine.
 
@@ -54,15 +54,15 @@ Press **Start timer** on a machine and pick a cycle length:
 You can only start a timer while you are in that laundry room. The Test Laundry is the exception.
 
 ### 4. Get alerted
-Press **🔔 Turn on notifications** once. After that, UniFlow sends you a push notification:
+Press **🔔 Turn on notifications** once. After that, Uniwash sends you a push notification:
 - at **10, 5 and 1 minute left**;
 - when the cycle is **done**;
 - **again every 2 minutes, up to 5 times**, while your clothes are still uncollected;
 - whenever someone **pings** you.
 
-These arrive even when your phone is locked or the browser is closed. If UniFlow is open, it also plays an alarm sound and flashes the tab title.
+These arrive even when your phone is locked or the browser is closed. If Uniwash is open, it also plays an alarm sound and flashes the tab title.
 
-> **iPhone:** Apple only allows web notifications for apps added to the home screen. Tap **Share → Add to Home Screen**, open UniFlow from that icon, then turn notifications on.
+> **iPhone:** Apple only allows web notifications for apps added to the home screen. Tap **Share → Add to Home Screen**, open Uniwash from that icon, then turn notifications on.
 
 ### 5. Ping someone whose load is done
 If a machine is **Done** and the owner hasn't come back, press **🔔 Ping owner**. The owner gets "Someone is waiting for Washer 3". Pings are limited:
@@ -198,7 +198,7 @@ Add one row to `blocks` with `lat`, `lng` and `radius_m`, then add its rows to `
 ## Future plans
 
 - **Machine sensors.** A cheap vibration or current sensor (ESP32) on each machine would report running and done by itself, so the board stays accurate even when people forget the app.
-- **Learning real cycle times.** Machine displays often run slow. UniFlow could ask "is it actually done?" and learn each machine's true cycle length, correct its own timers, and flag machines that need servicing.
+- **Learning real cycle times.** Machine displays often run slow. Uniwash could ask "is it actually done?" and learn each machine's true cycle length, correct its own timers, and flag machines that need servicing.
 - **Rush-hour forecast.** A heatmap of busy hours by day, with "best time to go" suggestions, built from past timers.
 - **Waiting list.** Join a queue for a room and get notified the moment a machine frees up, with a short hold so the next person in line gets it first.
 - **QR codes on machines.** Scan to open that machine instantly, and to prove you're there for actions like reporting a broken machine.
