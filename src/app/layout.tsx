@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Laundry board",
-  description: "Live washer and dryer timers",
+  title: "UniFlow",
+  description: "Live washer and dryer timers for University of Nottingham Malaysia",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
