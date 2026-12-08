@@ -2,7 +2,7 @@
 
 **Live washer and dryer timers for the halls at the University of Nottingham Malaysia (UNM).**
 
-🌐 **Website:** https://laundry-board-phi.vercel.app
+🌐 **Website:** https://uniwashi.vercel.app
 
 Uniwash is a shared, real-time board of every washer and dryer in the UNM laundry rooms. When you start a machine, you set a timer in Uniwash. Everyone else can then see which machines are busy and when each one will be free, without walking down to check. When your load finishes, your phone alerts you. If you don't come back, the people waiting can nudge you with a ping.
 

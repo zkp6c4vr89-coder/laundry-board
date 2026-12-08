@@ -12,7 +12,7 @@ select cron.schedule(
   'laundry-notify',
   '30 seconds',
   $$ select net.http_post(
-       url     := 'https://laundry-board-phi.vercel.app/api/notify',
+       url     := 'https://uniwashi.vercel.app/api/notify',
        headers := '{"Content-Type": "application/json"}'::jsonb,
        body    := '{}'::jsonb
      ) $$
