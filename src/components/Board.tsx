@@ -44,7 +44,6 @@ export default function Board() {
   const [picking, setPicking] = useState<Machine | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const [live, setLive] = useState(false);
   const [pings, setPings] = useState<Ping[]>([]);
   const [alarmInfo, setAlarmInfo] = useState<AlarmInfo | null>(null);
   const [nextPing, setNextPing] = useState<Record<string, number>>({}); // device time when I may ping again
@@ -156,7 +155,7 @@ export default function Board() {
       .channel("sessions-board")
       .on("postgres_changes", { event: "*", schema: "public", table: "sessions" }, () => loadSessions())
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "pings" }, () => loadPings())
-      .subscribe((status) => setLive(status === "SUBSCRIBED"));
+      .subscribe();
     const poll = setInterval(() => {
       loadSessions();
       loadPings();
@@ -346,18 +345,9 @@ export default function Board() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-4 pb-16 pt-6">
-      <header className="mb-5 flex items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Laundry board</h1>
-          <p className="text-sm text-neutral-500">Live machine timers. Everyone sees the same board.</p>
-        </div>
-        <span
-          className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs ${live ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-neutral-500/10 text-neutral-500"}`}
-          title={live ? "Updates arrive instantly" : "Refreshing every 5 seconds"}
-        >
-          <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-emerald-500" : "bg-neutral-400"}`} />
-          {live ? "Live" : "Syncing"}
-        </span>
+      <header className="mb-5">
+        <h1 className="text-2xl font-semibold tracking-tight">UniFlow</h1>
+        <p className="text-sm text-neutral-500">Laundry timers for University of Nottingham Malaysia halls.</p>
       </header>
 
       <div className="mb-5 flex flex-wrap items-center gap-2 text-sm">
@@ -683,8 +673,10 @@ function LocationPicker({
   onNearest: () => void;
 }) {
   // Locations without an area stand alone; ones sharing an area (J Block) are grouped.
+  const isTest = (b: Block) => b.area === "Test";
+  const tests = blocks.filter(isTest);
   const groups: { area: string | null; items: Block[] }[] = [];
-  for (const b of blocks) {
+  for (const b of blocks.filter((x) => !isTest(x))) {
     const last = groups[groups.length - 1];
     if (last && last.area === b.area) last.items.push(b);
     else groups.push({ area: b.area, items: [b] });
@@ -711,6 +703,11 @@ function LocationPicker({
           📍 Nearest to me
         </button>
       </div>
+      {tests.length > 0 && (
+        <p className="mb-4 rounded-lg bg-sky-500/10 px-3 py-2 text-sm text-sky-800 dark:text-sky-300">
+          Not on campus? Real rooms only work when you&apos;re standing in them. Use the <strong>Test Laundry</strong> at the bottom to try everything.
+        </p>
+      )}
       <div className="space-y-5">
         {groups.map((g) =>
           g.area ? (
@@ -721,6 +718,27 @@ function LocationPicker({
           ) : (
             <ul key={g.items[0].id} className="space-y-2">{g.items.map(card)}</ul>
           ),
+        )}
+        {tests.length > 0 && (
+          <div>
+            <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-sky-700 dark:text-sky-400">For testers</h3>
+            <ul className="space-y-2">
+              {tests.map((b) => (
+                <li key={b.id}>
+                  <button
+                    onClick={() => onPick(b.id)}
+                    className="flex w-full items-center justify-between gap-3 rounded-xl border-2 border-dashed border-sky-500/50 bg-sky-500/5 px-4 py-3.5 text-left hover:bg-sky-500/10"
+                  >
+                    <span>
+                      <span className="block font-medium">🧪 {b.name}</span>
+                      <span className="block text-xs text-neutral-500">No location check. Works from anywhere. {summary(b)}</span>
+                    </span>
+                    <span aria-hidden className="text-neutral-400">›</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
         )}
       </div>
     </section>
